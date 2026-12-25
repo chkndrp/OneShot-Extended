@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '**/*.py'
+      - ".pylintrc"
+      - ".github/workflows/pylint.yml"
   pull_request:
 
 permissions:
