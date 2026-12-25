@@ -1,0 +1,35 @@
+name: Pylint
+
+on:
+  push:
+    paths:
+      - '**/*.py'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pylint-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pylint:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install -e '.[dev]'
+
+      - name: Run Pylint
+        env:
+          PYTHONPATH: .
+        run: python -m pylint .
