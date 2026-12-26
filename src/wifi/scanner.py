@@ -61,7 +61,7 @@ class WiFiScanner:
 
         if not networks:
             logger.error('No WPS networks found.')
-            return
+            return None
 
         while True:
             try:
@@ -136,7 +136,7 @@ class WiFiScanner:
                     sec = 'WPA/WPA2'
             networks[-1]['Security type'] = sec
 
-        def handleWps(_line, result, networks):
+        def handleWps(_line, _result, networks):
             networks[-1]['WPS'] = True
 
         def handleWpsVersion(_line, result, networks):
@@ -191,7 +191,7 @@ class WiFiScanner:
             )
         except (subprocess.CalledProcessError, FileNotFoundError) as error:
             logger.error(f'Failed to perform an iw scan: \n {error}')
-            return
+            return False
 
         lines = iw_scan_process.stdout.splitlines()
 

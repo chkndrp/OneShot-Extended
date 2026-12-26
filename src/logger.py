@@ -46,7 +46,7 @@ class _ColorFormatter(logging.Formatter):
 
         color = self.COLORS.get(prefix, '')
         reset = self.COLORS['RESET']
-        record.msg = f"{color}{prefix}{reset} {record.msg}"
+        record.msg = f'{color}{prefix}{reset} {record.msg}'
 
         return super().format(record)
 

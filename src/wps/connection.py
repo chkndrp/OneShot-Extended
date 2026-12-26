@@ -183,6 +183,7 @@ class Initialize:
         ])
 
         try:
+            # pylint: disable=consider-using-with
             self.WPAS = subprocess.Popen(wpa_supplicant_cmd,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 encoding='utf-8'

@@ -12,11 +12,9 @@
 #  GNU General Public License for more details.
 
 import os
-import subprocess
 import csv
 
 from datetime import datetime
-from shutil import which
 from src import logger
 
 import src.wifi.android
@@ -39,7 +37,8 @@ class WiFiCollector:
         if os.path.isfile(filename + '.csv'):
             with open(filename + '.csv', 'r', encoding='utf-8') as file:
                 if any(f'"{bssid}"' in line and f'"{wpa_psk}"' in line for line in file):
-                    return logger.info(f'[*] Credentials for {essid} ({bssid}) are already saved.')
+                    logger.info(f'[*] Credentials for {essid} ({bssid}) are already saved.')
+                    return
 
         if not os.path.exists(reports_dir):
             os.makedirs(reports_dir)

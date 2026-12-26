@@ -72,7 +72,7 @@ def _saveKilledProcesses(processes: list[tuple[int, str, list[str], int, str]]):
         with open(killed_file, 'w', encoding='utf-8') as f:
             json.dump(processes, f, indent=2)
     except IOError as e:
-        logger.error(f"Failed to save killed processes: {e}")
+        logger.error(f'Failed to save killed processes: {e}')
 
 def _getProcessInfo(pid: int) -> tuple[list[str], int, str]:
     """Get a process's arguments, UID, and executable from procfs"""
@@ -101,8 +101,8 @@ def checkRunningProcesses(interface: str):
     interfering_pids = _getInterferingProcesses()
 
     if interfering_pids:
-        processes_str = ', '.join([f"{pname} (PID {pid})" for pid, pname in interfering_pids])
-        logger.warning(f"Another process is using the {interface} interface: {processes_str}")
+        processes_str = ', '.join([f'{pname} (PID {pid})' for pid, pname in interfering_pids])
+        logger.warning(f'Another process is using the {interface} interface: {processes_str}')
 
 def killInterfering():
     """Kill all processes actively using the generic netlink subsystem."""
@@ -116,7 +116,7 @@ def killInterfering():
                 cmdline, uid, executable = _getProcessInfo(pid)
 
                 os.kill(pid, 15)
-                logger.warning(f"Terminated process {pname} (PID {pid})")
+                logger.warning(f'Terminated process {pname} (PID {pid})')
                 killed_processes.append((
                     pid, pname,
                     cmdline, uid,
@@ -126,7 +126,7 @@ def killInterfering():
                 # Give time to release locks
                 time.sleep(1.5)
             except (OSError, ValueError) as e:
-                logger.error(f"Failed to terminate {pname} (PID {pid}): {e}")
+                logger.error(f'Failed to terminate {pname} (PID {pid}): {e}')
 
         _saveKilledProcesses(killed_processes)
 
@@ -147,7 +147,7 @@ def restoreProcesses():
 
     for process in killed_processes:
         try:
-            pid, pname, cmdline, uid, executable = process
+            pid, pname, cmdline, uid, _executable = process
         except (TypeError, ValueError):
             logger.warning('Skipped process: saved record does not contain its original UID')
             continue
@@ -174,13 +174,13 @@ def restoreProcesses():
         safe_cmdline[0] = resolved_executable
 
         try:
-            subprocess.Popen(safe_cmdline,
+            subprocess.Popen(safe_cmdline,  # pylint: disable=consider-using-with
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL
             )
-            logger.info(f"Restored process {pname}")
+            logger.info(f'Restored process {pname}')
         except (OSError, subprocess.CalledProcessError) as e:
-            logger.error(f"Failed to restore {pname}: {e}")
+            logger.error(f'Failed to restore {pname}: {e}')
 
     try:
         os.remove(killed_file)
@@ -218,7 +218,7 @@ def ifaceCtl(interface: str, action: str):
         if 'RF-kill' in command_output_stripped:
             logger.warning('RF-kill is blocking the interface, unblocking')
             _rfKillUnblock()
-            return
+            return None
 
     if command_output.returncode != 0:
         logger.error(command_output_stripped)
