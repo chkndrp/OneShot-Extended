@@ -7,6 +7,10 @@ on:
       - ".pylintrc"
       - ".github/workflows/pylint.yml"
   pull_request:
+    paths:
+      - '**/*.py'
+      - ".pylintrc"
+      - ".github/workflows/pylint.yml"
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   pylint:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - name: Checkout repository
